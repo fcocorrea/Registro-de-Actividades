@@ -15,7 +15,10 @@
 <div class="app">
   <header class="app__header">
     <h1>Registro de Actividades</h1>
-    <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema" type="button">🌙</button>
+    <div class="header-actions">
+      <button id="btn-stats" class="theme-toggle" aria-label="Ver estadísticas" type="button">📊</button>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema" type="button">🌙</button>
+    </div>
   </header>
 
   <main>
@@ -123,6 +126,23 @@
           <button type="submit" class="btn btn--primary">Guardar</button>
         </div>
       </form>
+    </dialog>
+
+    <!-- Modal: estadísticas -->
+    <dialog id="stats-modal">
+      <button type="button" id="btn-close-stats" class="modal-close" aria-label="Cerrar">✕</button>
+      <h2>Estadísticas</h2>
+
+      <div class="field">
+        <label for="stats-range-days">Últimos días</label>
+        <input type="number" id="stats-range-days" min="1" value="10">
+      </div>
+
+      <div class="stats-chart-wrap" id="stats-chart-wrap">
+        <svg id="stats-pie" class="stats-pie" viewBox="0 0 200 200" role="img" aria-label="Distribución de duración por actividad"></svg>
+        <ul id="stats-legend" class="stats-legend"></ul>
+      </div>
+      <p id="stats-empty" class="history-empty">No hay actividades en ese rango.</p>
     </dialog>
 
     <!-- Historial -->

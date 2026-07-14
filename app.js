@@ -58,6 +58,15 @@ const el = {
   editComment: document.getElementById("edit-comment"),
   btnDeleteRecord: document.getElementById("btn-delete-record"),
   btnCloseEdit: document.getElementById("btn-close-edit"),
+
+  btnStats: document.getElementById("btn-stats"),
+  statsModal: document.getElementById("stats-modal"),
+  btnCloseStats: document.getElementById("btn-close-stats"),
+  statsRangeDays: document.getElementById("stats-range-days"),
+  statsChartWrap: document.getElementById("stats-chart-wrap"),
+  statsPie: document.getElementById("stats-pie"),
+  statsLegend: document.getElementById("stats-legend"),
+  statsEmpty: document.getElementById("stats-empty"),
 };
 
 /** Estado de la sesión activa (null cuando no hay ninguna en curso). */
@@ -370,6 +379,120 @@ el.btnDeleteRecord.addEventListener("click", () => {
   editingId = null;
   el.editModal.close();
 });
+
+// ---------- Estadísticas ----------
+
+function statsCutoffISODate(days) {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - (days - 1));
+  return todayISODate(cutoff);
+}
+
+function computeStats(days) {
+  const cutoffISODate = statsCutoffISODate(days);
+  const totals = new Map();
+
+  for (const record of loadHistory()) {
+    if (record.fecha < cutoffISODate) continue;
+    totals.set(record.actividad, (totals.get(record.actividad) || 0) + record.duracion_total_segundos);
+  }
+
+  return [...totals.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+const PIE_SLOT_COUNT = 8;
+const PIE_CENTER = 100;
+const PIE_RADIUS = 90;
+
+function pieSlices(stats) {
+  if (stats.length <= PIE_SLOT_COUNT) {
+    return stats.map(([actividad, totalSeconds], i) => ({
+      actividad,
+      totalSeconds,
+      color: `var(--series-${i + 1})`,
+    }));
+  }
+
+  const head = stats.slice(0, PIE_SLOT_COUNT - 1).map(([actividad, totalSeconds], i) => ({
+    actividad,
+    totalSeconds,
+    color: `var(--series-${i + 1})`,
+  }));
+  const otherSeconds = stats.slice(PIE_SLOT_COUNT - 1).reduce((sum, [, s]) => sum + s, 0);
+  head.push({ actividad: "Otros", totalSeconds: otherSeconds, color: "var(--series-other)" });
+  return head;
+}
+
+function polarToCartesian(angleDeg) {
+  const a = ((angleDeg - 90) * Math.PI) / 180;
+  return {
+    x: PIE_CENTER + PIE_RADIUS * Math.cos(a),
+    y: PIE_CENTER + PIE_RADIUS * Math.sin(a),
+  };
+}
+
+function describeSlice(startAngle, endAngle) {
+  const start = polarToCartesian(endAngle);
+  const end = polarToCartesian(startAngle);
+  const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+  return `M ${PIE_CENTER} ${PIE_CENTER} L ${start.x} ${start.y} A ${PIE_RADIUS} ${PIE_RADIUS} 0 ${largeArcFlag} 0 ${end.x} ${end.y} Z`;
+}
+
+function renderStats() {
+  const days = Math.max(1, Number(el.statsRangeDays.value) || 10);
+  const stats = computeStats(days);
+  const total = stats.reduce((sum, [, s]) => sum + s, 0);
+
+  el.statsChartWrap.hidden = stats.length === 0;
+  el.statsEmpty.hidden = stats.length > 0;
+  el.statsPie.innerHTML = "";
+  el.statsLegend.innerHTML = "";
+
+  if (stats.length === 0) return;
+
+  const slices = pieSlices(stats);
+
+  if (slices.length === 1) {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", String(PIE_CENTER));
+    circle.setAttribute("cy", String(PIE_CENTER));
+    circle.setAttribute("r", String(PIE_RADIUS));
+    circle.setAttribute("fill", slices[0].color);
+    el.statsPie.appendChild(circle);
+  } else {
+    let angle = 0;
+    for (const slice of slices) {
+      const sliceAngle = (slice.totalSeconds / total) * 360;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", describeSlice(angle, angle + sliceAngle));
+      path.setAttribute("fill", slice.color);
+      el.statsPie.appendChild(path);
+      angle += sliceAngle;
+    }
+  }
+
+  for (const slice of slices) {
+    const li = document.createElement("li");
+    const pct = Math.round((slice.totalSeconds / total) * 100);
+    li.innerHTML = `
+      <span class="stats-legend__swatch" style="background:${slice.color}"></span>
+      <span class="stats-legend__name">${escapeHtml(slice.actividad)}</span>
+      <span class="stats-legend__value">${formatHMS(slice.totalSeconds)} · ${pct}%</span>
+    `;
+    el.statsLegend.appendChild(li);
+  }
+}
+
+el.btnStats.addEventListener("click", () => {
+  renderStats();
+  el.statsModal.showModal();
+});
+
+el.btnCloseStats.addEventListener("click", () => {
+  el.statsModal.close();
+});
+
+el.statsRangeDays.addEventListener("input", renderStats);
 
 // ---------- Exportar ----------
 
