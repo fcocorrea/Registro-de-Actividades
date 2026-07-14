@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Actividades</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  if (localStorage.getItem("theme") === "light") {
+    document.documentElement.classList.add("light-mode");
+  }
+</script>
+</head>
+<body>
+<div class="app">
+  <header class="app__header">
+    <h1>Registro de Actividades</h1>
+    <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema" type="button">🌙</button>
+  </header>
+
+  <main>
+    <!-- Pantalla 1: configuración -->
+    <section id="setup-screen" class="card">
+      <h2>Nueva sesión</h2>
+      <form id="setup-form">
+        <div class="field">
+          <label for="activity-input">Actividad</label>
+          <input type="text" id="activity-input" list="activity-suggestions" placeholder="Ej. Lectura, Ejercicio, Estudio" required autocomplete="off">
+          <datalist id="activity-suggestions"></datalist>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Modo de medición</span>
+          <div class="mode-toggle" role="radiogroup" aria-label="Modo de medición">
+            <input type="radio" id="mode-stopwatch" name="mode" value="cronometro" checked>
+            <label for="mode-stopwatch">Cronómetro</label>
+            <input type="radio" id="mode-timer" name="mode" value="temporizador">
+            <label for="mode-timer">Temporizador</label>
+          </div>
+        </div>
+
+        <div class="field" id="timer-duration-field" hidden>
+          <span class="field__label">Duración</span>
+          <div class="duration-picker">
+            <select id="duration-hours" aria-label="Horas"></select>
+            <span>:</span>
+            <select id="duration-minutes" aria-label="Minutos"></select>
+            <span>:</span>
+            <select id="duration-seconds" aria-label="Segundos"></select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Iniciar</button>
+      </form>
+    </section>
+
+    <!-- Pantalla 2: sesión en curso -->
+    <section id="session-screen" class="card" hidden>
+      <p class="session-activity" id="session-activity-name"></p>
+      <p class="session-clock" id="session-clock">00:00:00</p>
+      <p class="session-status" id="session-status"></p>
+
+      <div class="session-controls">
+        <button id="btn-pause" class="btn btn--secondary">Pausar</button>
+        <button id="btn-resume" class="btn btn--secondary" hidden>Reanudar</button>
+        <button id="btn-finish" class="btn btn--danger">Finalizar</button>
+      </div>
+    </section>
+
+    <!-- Modal: comentarios al finalizar -->
+    <dialog id="comment-modal">
+      <form id="comment-form" method="dialog">
+        <h2>Finalizar sesión</h2>
+        <div class="field">
+          <label for="comment-input">Comentarios (opcional)</label>
+          <textarea id="comment-input" rows="3" placeholder="¿Algo que anotar sobre esta sesión?"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn--primary">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal: editar / eliminar registro -->
+    <dialog id="edit-modal">
+      <form id="edit-form" method="dialog">
+        <h2>Editar registro</h2>
+
+        <div class="field">
+          <label for="edit-activity">Actividad</label>
+          <input type="text" id="edit-activity" required>
+        </div>
+
+        <div class="field">
+          <label for="edit-date">Fecha</label>
+          <input type="date" id="edit-date" required>
+        </div>
+
+        <div class="field">
+          <label for="edit-time">Hora inicio</label>
+          <input type="time" id="edit-time" step="1" required>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Duración</span>
+          <div class="duration-picker">
+            <select id="edit-duration-hours" aria-label="Horas"></select>
+            <span>:</span>
+            <select id="edit-duration-minutes" aria-label="Minutos"></select>
+            <span>:</span>
+            <select id="edit-duration-seconds" aria-label="Segundos"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="edit-comment">Comentarios</label>
+          <textarea id="edit-comment" rows="3"></textarea>
+        </div>
+
+        <div class="modal-actions modal-actions--split">
+          <button type="button" id="btn-delete-record" class="btn btn--danger">Eliminar</button>
+          <div class="modal-actions__right">
+            <button type="button" id="btn-cancel-edit" class="btn btn--secondary">Cancelar</button>
+            <button type="submit" class="btn btn--primary">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Historial -->
+    <section class="card">
+      <div class="history-header">
+        <h2>Historial</h2>
+        <button id="btn-export" class="btn btn--secondary">Exportar historial como JSON</button>
+      </div>
+      <div class="table-wrapper">
+        <table id="history-table">
+          <thead>
+            <tr>
+              <th>Actividad</th>
+              <th>Tipo</th>
+              <th>Fecha</th>
+              <th>Hora inicio</th>
+              <th>Duración</th>
+              <th>Comentarios</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+        <p id="history-empty" class="history-empty">Todavía no hay actividades registradas.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
