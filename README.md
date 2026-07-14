@@ -1,14 +1,14 @@
 # Registro de Actividades
 
-Single Page Application local para medir y registrar el tiempo dedicado a actividades, usando cronómetro o temporizador. Sin backend: todo se persiste en el `localStorage` del navegador.
+Aplicación simple para medir y registrar el tiempo dedicado a actividades, usando cronómetro o temporizador. Sin backend: todo se persiste en el `localStorage` del navegador.
 
 ## Uso
 
-No requiere instalación ni build. Abrí `index.html` directamente en el navegador (doble clic o `file://`).
+No requiere instalación ni build. Abre `index.html` directamente en el navegador (doble clic o `file://`).
 
 ## Funcionalidad
 
-- **Nueva sesión**: elegí una actividad (con autocompletado de actividades previas) y el modo de medición:
+- **Nueva sesión**: elige una actividad (con autocompletado de actividades previas) y el modo de medición:
   - **Cronómetro**: cuenta hacia adelante.
   - **Temporizador**: cuenta regresiva desde una duración H:M:S; al llegar a cero finaliza automáticamente.
 - **Durante la sesión**: pausar, reanudar y finalizar.
