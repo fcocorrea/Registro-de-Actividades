@@ -83,6 +83,7 @@
 
     <!-- Modal: editar / eliminar registro -->
     <dialog id="edit-modal">
+      <button type="button" id="btn-close-edit" class="modal-close" aria-label="Cerrar">✕</button>
       <form id="edit-form" method="dialog">
         <h2>Editar registro</h2>
 
@@ -119,10 +120,7 @@
 
         <div class="modal-actions modal-actions--split">
           <button type="button" id="btn-delete-record" class="btn btn--danger">Eliminar</button>
-          <div class="modal-actions__right">
-            <button type="button" id="btn-cancel-edit" class="btn btn--secondary">Cancelar</button>
-            <button type="submit" class="btn btn--primary">Guardar</button>
-          </div>
+          <button type="submit" class="btn btn--primary">Guardar</button>
         </div>
       </form>
     </dialog>
@@ -131,7 +129,7 @@
     <section class="card">
       <div class="history-header">
         <h2>Historial</h2>
-        <button id="btn-export" class="btn btn--secondary">Exportar historial como JSON</button>
+        <button id="btn-export" class="btn btn--secondary">Exportar historial</button>
       </div>
       <div class="table-wrapper">
         <table id="history-table">

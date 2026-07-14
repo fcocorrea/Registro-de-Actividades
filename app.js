@@ -57,7 +57,7 @@ const el = {
   editDurationSeconds: document.getElementById("edit-duration-seconds"),
   editComment: document.getElementById("edit-comment"),
   btnDeleteRecord: document.getElementById("btn-delete-record"),
-  btnCancelEdit: document.getElementById("btn-cancel-edit"),
+  btnCloseEdit: document.getElementById("btn-close-edit"),
 };
 
 /** Estado de la sesión activa (null cuando no hay ninguna en curso). */
@@ -355,7 +355,7 @@ el.editForm.addEventListener("submit", () => {
   editingId = null;
 });
 
-el.btnCancelEdit.addEventListener("click", () => {
+el.btnCloseEdit.addEventListener("click", () => {
   editingId = null;
   el.editModal.close();
 });
